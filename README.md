@@ -52,8 +52,8 @@ The smoke test runs as a non-root user. It checks the runtimes, verifies font se
 ## Releases
 
 1. Pull requests build and test the image on native AMD64 and ARM64 runners.
-2. A push to `main` or a manual [workflow run](https://github.com/awsl-project/awsl-runtime-base/actions/workflows/image.yml) on `main` publishes each tested architecture to GHCR.
-3. Once both builds pass, the workflow publishes a multi-platform image under `latest` and the full Git commit SHA.
+2. A push to `main` or a manual [workflow run](https://github.com/awsl-project/awsl-runtime-base/actions/workflows/image.yml) on `main` uploads each architecture to GHCR by digest, without creating architecture-specific tags. Each runner tests its uploaded image by digest.
+3. Once both tests pass, the workflow publishes a multi-platform image under `latest` and the full Git commit SHA.
 
 Each release pulls fresh base images, stays on Python 3.14, and updates pip, npm, and the Debian stable packages. Font versions and checksums are updated together in the Dockerfile.
 
