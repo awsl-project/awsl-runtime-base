@@ -1,27 +1,64 @@
 # awsl-runtime-base
 
-面向 Linux 脚本任务的通用基础镜像，支持 AMD64 和 ARM64。默认运行 Python，不启动后台服务。镜像不包含业务代码、凭据或编译工具链。
+[![Runtime image](https://github.com/awsl-project/awsl-runtime-base/actions/workflows/image.yml/badge.svg)](https://github.com/awsl-project/awsl-runtime-base/actions/workflows/image.yml)
 
-| 用途 | 组件 |
-| --- | --- |
-| 脚本 | Python 3.14 和 pip、Node.js 24 和 npm/npx、Bun 1 和 bunx、Bash、Perl |
-| 影音和文字 | FFmpeg、FFprobe、Fontconfig、霞鹜文楷 GB 轻便版、Noto Color Emoji、DejaVu |
-| 常用工具 | curl、file、jq、less、ripgrep、SQLite、tree、unzip、xz、zip、libseccomp |
+A Debian-based image for running Python, JavaScript, TypeScript, and shell scripts on Linux. Use it for automation, data processing, or rendering media with Chinese text.
 
-## 使用
+- **Platforms** — `linux/amd64` and `linux/arm64`
+- **Registry** — [`ghcr.io/awsl-project/awsl-runtime-base`](https://github.com/awsl-project/awsl-runtime-base/pkgs/container/awsl-runtime-base)
+- **Default command** — `python3`
+
+The image starts no background services. It ships without application code, credentials, or compiler toolchains. The caller controls networking, filesystem access, and resource limits.
+
+## Quick start
 
 ```sh
-docker run --rm ghcr.io/awsl-project/awsl-runtime-base:latest python -V
-docker run --rm ghcr.io/awsl-project/awsl-runtime-base:latest bun -e 'console.log(Bun.version)'
+IMAGE=ghcr.io/awsl-project/awsl-runtime-base:latest
+docker pull "$IMAGE"
+docker run --rm "$IMAGE" python -V
+docker run --rm "$IMAGE" node -p 'process.version'
+docker run --rm "$IMAGE" bun -e 'console.log(Bun.version)'
 ```
 
-## 构建和测试
+Run a local TypeScript file with read-only access to the current directory and no network access.
+
+```sh
+docker run --rm --network none -v "$PWD:/work:ro" -w /work "$IMAGE" bun script.ts
+```
+
+## Included tools
+
+| Category | Components |
+| --- | --- |
+| Python | Python 3.14, pip |
+| JavaScript and TypeScript | Node.js 24, npm, npx, Bun 1, bunx |
+| Shell and scripting | Bash, Perl |
+| Text and data | jq, ripgrep (`rg`), SQLite (`sqlite3`), less |
+| Files and archives | file, tree, zip, unzip, xz |
+| Media | FFmpeg, FFprobe, Fontconfig |
+| Fonts | LXGW WenKai GB Lite, Noto Color Emoji, DejaVu |
+| System | curl, CA certificates, libseccomp |
+
+## Build and test locally
 
 ```sh
 docker build -t runtime:check .
-docker run --rm -i --network none --read-only --tmpfs /tmp -u 1000:1000 -e HOME=/tmp runtime:check bash -s < tests/smoke.sh
+docker run --rm -i --network none --read-only --tmpfs /tmp \
+  -u 1000:1000 -e HOME=/tmp runtime:check bash -s < tests/smoke.sh
 ```
 
-拉取请求在两种架构上分别构建和测试。推送到 `main` 或在 `main` 手动运行 [Runtime image](https://github.com/awsl-project/awsl-runtime-base/actions/workflows/image.yml) 会将通过测试的镜像发布到 GHCR。两种架构都成功后才更新 `latest` 和完整提交 SHA 标签。手动重建可能更新上游依赖，需要精确复现时请使用镜像摘要。
+The smoke test runs as a non-root user. It checks the runtimes, verifies font selection, and renders a video frame with Chinese text. It also checks that common compilers are absent.
 
-仓库内的构建和测试代码采用 [MIT](LICENSE) 许可。镜像内各组件遵循各自的许可证。[霞鹜文楷](https://github.com/lxgw/LxgwWenkaiGB-Lite) 和 [Noto Color Emoji](https://github.com/googlefonts/noto-emoji) 的字体及许可文件在构建时校验 SHA-256，许可文件位于 `/usr/local/share/doc/`。
+## Releases
+
+1. Pull requests build and test the image on native AMD64 and ARM64 runners.
+2. A push to `main` or a manual [workflow run](https://github.com/awsl-project/awsl-runtime-base/actions/workflows/image.yml) on `main` publishes each tested architecture to GHCR.
+3. Once both builds pass, the workflow publishes a multi-platform image under `latest` and the full Git commit SHA.
+
+Use `latest` for the most recent successful release. Use a digest (`@sha256:…`) for reproducible deployments. Rebuilding the same commit can pick up upstream updates.
+
+## Licensing
+
+The build and test files use the [MIT License](LICENSE). Bundled software and fonts retain their respective licenses.
+
+The build verifies SHA-256 checksums for [LXGW WenKai GB Lite](https://github.com/lxgw/LxgwWenkaiGB-Lite), [Noto Color Emoji](https://github.com/googlefonts/noto-emoji), and their license files. The image includes both font licenses under `/usr/local/share/doc/`.
