@@ -30,3 +30,8 @@ ADD --chmod=644 --checksum=sha256:96b4e277f74412568e53ec799a1f3d1c839a23def5bba6
 ADD --chmod=644 --checksum=sha256:500bb1ccf43df7bbb522112f9133a52b16e1c35e809632f5d8609b179152de5b \
     https://raw.githubusercontent.com/googlefonts/noto-emoji/v2026-09-24-unicode18_0/LICENSE /usr/local/share/doc/noto-emoji/OFL.txt
 RUN fc-cache -f
+
+USER 1000:1000
+RUN --network=none --mount=type=bind,source=tests/smoke.sh,target=/smoke.sh \
+    --mount=type=tmpfs,target=/tmp HOME=/tmp bash /smoke.sh
+USER root

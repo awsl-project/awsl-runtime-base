@@ -43,17 +43,15 @@ docker run --rm --network none -v "$PWD:/work:ro" -w /work "$IMAGE" bun script.t
 
 ```sh
 docker build --pull --no-cache -t runtime:check .
-docker run --rm -i --network none --read-only --tmpfs /tmp \
-  -u 1000:1000 -e HOME=/tmp runtime:check bash -s < tests/smoke.sh
 ```
 
-The smoke test runs as a non-root user. It checks the runtimes, verifies font selection, and renders a video frame with Chinese text. It also checks that common compilers are absent.
+The build runs the smoke test as a non-root user without network access. The script and temporary files stay out of the image. It checks the runtimes, verifies font selection, and renders a video frame with Chinese text. It also checks that common compilers are absent.
 
 ## Releases
 
-1. Pull requests build and test the image on native AMD64 and ARM64 runners.
-2. A push to `main` or a manual [workflow run](https://github.com/awsl-project/awsl-runtime-base/actions/workflows/image.yml) on `main` uploads each architecture to GHCR by digest, without creating architecture-specific tags. Each runner tests its uploaded image by digest.
-3. Once both tests pass, the workflow publishes a multi-platform image under `latest` and the full Git commit SHA.
+A single [Buildx workflow](https://github.com/awsl-project/awsl-runtime-base/actions/workflows/image.yml) builds both platforms on an AMD64 runner with QEMU for ARM64. Pull requests run both builds and tests without publishing.
+
+Pushes to `main` and manual runs on `main` publish only `latest` to GHCR after both platforms pass. The image label `org.opencontainers.image.revision` records the source commit.
 
 Each release pulls fresh base images, stays on Python 3.14, and updates pip, npm, and the Debian stable packages. Font versions and checksums are updated together in the Dockerfile.
 
