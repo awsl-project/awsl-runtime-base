@@ -31,7 +31,7 @@ docker run --rm --network none -v "$PWD:/work:ro" -w /work "$IMAGE" bun script.t
 | Category | Components |
 | --- | --- |
 | Python | Python 3.14, pip |
-| JavaScript and TypeScript | Node.js 24, npm, npx, Bun 1, bunx |
+| JavaScript and TypeScript | Node.js Current, npm, npx, Bun stable, bunx |
 | Shell and scripting | Bash, Perl |
 | Text and data | jq, ripgrep (`rg`), SQLite (`sqlite3`), less |
 | Files and archives | file, tree, zip, unzip, xz |
@@ -42,7 +42,7 @@ docker run --rm --network none -v "$PWD:/work:ro" -w /work "$IMAGE" bun script.t
 ## Build and test locally
 
 ```sh
-docker build -t runtime:check .
+docker build --pull --no-cache -t runtime:check .
 docker run --rm -i --network none --read-only --tmpfs /tmp \
   -u 1000:1000 -e HOME=/tmp runtime:check bash -s < tests/smoke.sh
 ```
@@ -54,6 +54,8 @@ The smoke test runs as a non-root user. It checks the runtimes, verifies font se
 1. Pull requests build and test the image on native AMD64 and ARM64 runners.
 2. A push to `main` or a manual [workflow run](https://github.com/awsl-project/awsl-runtime-base/actions/workflows/image.yml) on `main` publishes each tested architecture to GHCR.
 3. Once both builds pass, the workflow publishes a multi-platform image under `latest` and the full Git commit SHA.
+
+Each release pulls fresh base images, stays on Python 3.14, and updates pip, npm, and the Debian stable packages. Font versions and checksums are updated together in the Dockerfile.
 
 Use `latest` for the most recent successful release. Use a digest (`@sha256:…`) for reproducible deployments. Rebuilding the same commit can pick up upstream updates.
 

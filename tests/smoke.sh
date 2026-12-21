@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-python -c 'import ctypes, sys; ctypes.CDLL("libseccomp.so.2"); print(sys.version); assert sys.version_info >= (3, 14)'
+python -c 'import ctypes, sys; ctypes.CDLL("libseccomp.so.2"); print(sys.version); assert sys.version_info[:2] == (3, 14)'
 python -m pip --version
 node -p 'process.version'
 npm --version
