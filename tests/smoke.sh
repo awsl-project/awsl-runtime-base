@@ -3,6 +3,15 @@ set -euo pipefail
 
 python -c 'import ctypes, sys; ctypes.CDLL("libseccomp.so.2"); print(sys.version); assert sys.version_info[:2] == (3, 14)'
 python -m pip --version
+python - <<'PY'
+from PIL import Image, ImageDraw, ImageFont
+
+image = Image.new("RGB", (120, 60))
+font = ImageFont.truetype("/usr/local/share/fonts/LXGWWenKaiGBLite-Regular.ttf", 32)
+ImageDraw.Draw(image).text((0, 0), "中文", font=font, fill="white")
+image.save("/tmp/pillow.png")
+assert Image.open("/tmp/pillow.png").getbbox()
+PY
 node -p 'process.version'
 npm --version
 npx --version

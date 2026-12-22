@@ -12,7 +12,7 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends \
     bash ca-certificates curl file jq less perl ripgrep sqlite3 tree unzip xz-utils zip \
     ffmpeg fontconfig fonts-dejavu-core libseccomp2 libstdc++6 \
     && rm -rf /var/lib/apt/lists/* \
-    && python -m pip install --no-cache-dir --upgrade pip
+    && python -m pip install --no-cache-dir --upgrade --only-binary=:all: pip Pillow
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=node /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/npm

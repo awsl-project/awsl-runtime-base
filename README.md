@@ -30,7 +30,7 @@ docker run --rm --network none -v "$PWD:/work:ro" -w /work "$IMAGE" bun script.t
 
 | Category | Components |
 | --- | --- |
-| Python | Python 3.14, pip |
+| Python | Python 3.14, pip, Pillow |
 | JavaScript and TypeScript | Node.js Current, npm, npx, Bun stable, bunx |
 | Shell and scripting | Bash, Perl |
 | Text and data | jq, ripgrep (`rg`), SQLite (`sqlite3`), less |
