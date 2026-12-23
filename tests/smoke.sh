@@ -13,13 +13,12 @@ image.save("/tmp/pillow.png")
 assert Image.open("/tmp/pillow.png").getbbox()
 PY
 python -B -c 'import aiotieba, mcp, websockets, httpx, uvicorn, PIL'
-LIGHTPANDA_DISABLE_TELEMETRY=true lightpanda version
-python -B -c 'import ast, pathlib; [ast.parse(pathlib.Path(p).read_text()) for p in ("/browser.py", "/runner.py")]'
+python -B -c 'import ast, pathlib; ast.parse(pathlib.Path("/runner.py").read_text())'
 for cmd in bash ffmpeg ffprobe; do
     command -v "$cmd"
 done
-for compiler in node npm npx bun bunx gcc g++ clang go rustc javac; do
-    if command -v "$compiler"; then exit 1; fi
+for cmd in lightpanda node npm npx bun bunx gcc g++ clang go rustc javac; do
+    if command -v "$cmd"; then exit 1; fi
 done
 
 fc-match -f '%{file}\n' ':lang=zh-cn' | grep 'LXGWWenKaiGBLite-Regular.ttf$'

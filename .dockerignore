@@ -3,4 +3,3 @@
 !tests/smoke.sh
 !requirements.txt
 !runner.py
-!browser.py
