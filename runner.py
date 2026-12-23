@@ -53,7 +53,7 @@ class Session(socketserver.StreamRequestHandler):
         os.setgroups([])
         os.setgid(1001)
         os.setuid(self.server.uid)
-        os.chdir("/workspaces/" + self.server.workspace)
+        os.chdir(self.server.cwd)
         os.execve(
             "/runner/pi-env",
             ["pi-env", "serve", "--token", token.strip().decode()],
@@ -63,15 +63,23 @@ class Session(socketserver.StreamRequestHandler):
 
 os.umask(0o007)
 selector = selectors.DefaultSelector()
-for uid, workspace in enumerate(sorted(Path("/jails").glob("*/workspaces/*")), 1000):
-    root = workspace.parent.parent
-    if not (root / "runner/pi-env").is_file() or not (root / "usr/bin").is_dir():
+mounts = [
+    (p.parent.parent, "/workspaces/" + p.name, p.name)
+    for p in sorted(Path("/jails").glob("*/workspaces/*"))
+]
+if Path("/jail/workspace").is_dir():
+    mounts.append((Path("/jail"), "/workspace", os.environ["RUNNER_NAME"]))
+
+for uid, (root, cwd, name) in enumerate(mounts, 1000):
+    if not (root / "runner/pi-env").is_file() or (cwd != "/workspace" and not (root / "usr/bin").is_dir()):
         raise RuntimeError("Missing runner environment")
-    path = Path("/ipc") / (workspace.name + ".sock")
+    if not re.fullmatch(r"[a-zA-Z0-9_.-]+", name):
+        raise RuntimeError("Invalid workspace name")
+    path = Path("/ipc") / (name + ".sock")
     path.unlink(missing_ok=True)
     listener = Listener(str(path), Session)
     listener.root, listener.uid = root, uid
-    listener.workspace = workspace.name
+    listener.cwd = cwd
     selector.register(listener, selectors.EVENT_READ)
 
 while True:

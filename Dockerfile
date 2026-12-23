@@ -1,12 +1,4 @@
 FROM lightpanda/browser:latest AS browser
-FROM python:3.12-slim AS lightpanda
-LABEL org.opencontainers.image.source="https://github.com/awsl-project/awsl-runtime-base"
-COPY --from=browser /usr/bin/lightpanda /usr/local/bin/lightpanda
-COPY browser.py /browser.py
-RUN lightpanda version && python -m py_compile /browser.py
-USER 1000:1001
-CMD ["python", "-IBu", "/browser.py"]
-
 FROM ghcr.io/awsl-project/awsl-pi-bot:latest AS agent
 FROM python:3.14-slim-trixie AS base
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -53,15 +45,16 @@ RUN --mount=from=wheels,source=/wheels,target=/wheels \
     --mount=type=bind,source=requirements.txt,target=/requirements.txt \
     pip install --disable-pip-version-check --only-binary=:all: --find-links=/wheels \
       --no-cache-dir --no-compile -r /requirements.txt
-COPY runner.py lite.py /
+COPY runner.py browser.py /
 
 FROM scratch AS runtime
 COPY --from=packed / /
+COPY --from=browser /usr/bin/lightpanda /usr/local/bin/lightpanda
 LABEL org.opencontainers.image.source="https://github.com/awsl-project/awsl-runtime-base" \
-      org.opencontainers.image.description="Python, FFmpeg, CJK fonts, MCP and isolated pi-env runners"
+      org.opencontainers.image.description="Python, FFmpeg, CJK fonts, Lightpanda, MCP and isolated pi-env runners"
 ENV LANG=C.UTF-8 PATH=/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin
 RUN test /usr/bin/bash -ef /jails/8/usr/bin/bash && test -x /jail/runner/pi-env \
-    && test ! -e /jail/usr && chroot /jails/1 python -B -c 'from PIL import ImageFont' \
+    && test ! -e /jail/usr && test ! -e /jails/1/usr/local/bin/lightpanda && chroot /jails/1 python -B -c 'from PIL import ImageFont' \
     && chroot /jails/8 ffmpeg -version >/dev/null
 USER 1000:1000
 RUN --network=none --mount=type=bind,source=tests/smoke.sh,target=/smoke.sh \

@@ -13,6 +13,8 @@ image.save("/tmp/pillow.png")
 assert Image.open("/tmp/pillow.png").getbbox()
 PY
 python -B -c 'import aiotieba, mcp, websockets, httpx, uvicorn, PIL'
+LIGHTPANDA_DISABLE_TELEMETRY=true lightpanda version
+python -B -c 'import ast, pathlib; [ast.parse(pathlib.Path(p).read_text()) for p in ("/browser.py", "/runner.py")]'
 for cmd in bash ffmpeg ffprobe; do
     command -v "$cmd"
 done

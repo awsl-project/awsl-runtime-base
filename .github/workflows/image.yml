@@ -1,4 +1,4 @@
-name: Runtime and browser images
+name: Runtime image
 
 on:
   pull_request:
@@ -28,8 +28,6 @@ jobs:
     outputs:
       runtime_amd64: ${{ steps.digests.outputs.runtime_amd64 }}
       runtime_arm64: ${{ steps.digests.outputs.runtime_arm64 }}
-      browser_amd64: ${{ steps.digests.outputs.browser_amd64 }}
-      browser_arm64: ${{ steps.digests.outputs.browser_arm64 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -52,21 +50,9 @@ jobs:
           provenance: false
           outputs: type=image,name=ghcr.io/${{ github.repository_owner }}/awsl-runtime-base,push-by-digest=true,name-canonical=true,push=${{ env.RELEASE }}
           labels: org.opencontainers.image.revision=${{ github.sha }}
-      - name: Build and test awsl-lightpanda
-        id: browser
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
-        with:
-          context: .
-          target: lightpanda
-          platforms: linux/${{ matrix.arch }}
-          pull: true
-          provenance: false
-          outputs: type=image,name=ghcr.io/${{ github.repository_owner }}/awsl-lightpanda,push-by-digest=true,name-canonical=true,push=${{ env.RELEASE }}
-          labels: org.opencontainers.image.revision=${{ github.sha }}
       - id: digests
         run: |
           echo "runtime_${{ matrix.arch }}=${{ steps.runtime.outputs.digest }}" >> "$GITHUB_OUTPUT"
-          echo "browser_${{ matrix.arch }}=${{ steps.browser.outputs.digest }}" >> "$GITHUB_OUTPUT"
 
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -81,8 +67,5 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - run: |
           runtime=ghcr.io/${{ github.repository_owner }}/awsl-runtime-base
-          browser=ghcr.io/${{ github.repository_owner }}/awsl-lightpanda
           docker buildx imagetools create -t "$runtime:latest" \
             "$runtime@${{ needs.build.outputs.runtime_amd64 }}" "$runtime@${{ needs.build.outputs.runtime_arm64 }}"
-          docker buildx imagetools create -t "$browser:latest" \
-            "$browser@${{ needs.build.outputs.browser_amd64 }}" "$browser@${{ needs.build.outputs.browser_arm64 }}"
