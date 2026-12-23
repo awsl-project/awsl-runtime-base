@@ -12,16 +12,11 @@ ImageDraw.Draw(image).text((0, 0), "中文", font=font, fill="white")
 image.save("/tmp/pillow.png")
 assert Image.open("/tmp/pillow.png").getbbox()
 PY
-node -p 'process.version'
-npm --version
-npx --version
-echo 'const n: number = 42; console.log(Bun.version); if (n !== 42) process.exit(1)' >/tmp/test.ts
-bun /tmp/test.ts
-perl -e 'print "$^V\n"'
-for cmd in bash curl file jq less rg sqlite3 tree unzip xz zip bunx; do
+python -B -c 'import aiotieba, mcp, websockets, httpx, uvicorn, PIL'
+for cmd in bash ffmpeg ffprobe; do
     command -v "$cmd"
 done
-for compiler in gcc g++ clang go rustc javac; do
+for compiler in node npm npx bun bunx gcc g++ clang go rustc javac; do
     if command -v "$compiler"; then exit 1; fi
 done
 
